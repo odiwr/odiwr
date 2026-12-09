@@ -26,7 +26,16 @@ export async function POST(request: NextRequest) {
   if (!ALLOWED.test(file.type)) return new NextResponse(`Unsupported type: ${file.type}`, { status: 415 });
   if (file.size > MAX_BYTES) return new NextResponse("Too large", { status: 413 });
 
-  const folder = slugify(String(form.get("folder") ?? "uploads")) || "uploads";
+  // Each segment is slugged on its own, so a nested folder stays nested: slugify
+  // over the whole path would turn "legacy/gifs/icons" into one flat prefix
+  // named "legacy-gifs-icons". Empty segments drop out, which also disposes of
+  // a leading slash and of ".." before it can climb out of the bucket.
+  const folder =
+    String(form.get("folder") ?? "")
+      .split("/")
+      .map(slugify)
+      .filter(Boolean)
+      .join("/") || "uploads";
   const dot = file.name.lastIndexOf(".");
   const ext = dot > 0 ? file.name.slice(dot).toLowerCase() : "";
   const base = slugify(dot > 0 ? file.name.slice(0, dot) : file.name) || "file";
