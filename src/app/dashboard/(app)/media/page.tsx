@@ -1,5 +1,5 @@
 import Icon from "@/components/icons";
-import FolderPicker from "@/components/dashboard/FolderPicker";
+import MediaUploader from "@/components/dashboard/MediaUploader";
 import { list, folderTree, r2Configured, storageErrorName, MEDIA_BASE } from "@/lib/r2";
 import { deleteMedia } from "../actions";
 
@@ -29,27 +29,9 @@ export default async function MediaPage({
 
   return (
     <div className="flex flex-col gap-8">
-      <form
-        action="/dashboard/api/upload"
-        method="post"
-        encType="multipart/form-data"
-        className="flex flex-col gap-4"
-      >
-        <label className="label">
-          File
-          <input type="file" name="file" className="field" required />
-        </label>
+      <MediaUploader tree={tree} />
 
-        <div className="label">
-          Folder
-          <FolderPicker name="folder" tree={tree} initial="uploads" />
-        </div>
-
-        <button type="submit" className="btn btn-primary w-max">
-          Upload
-        </button>
-      </form>
-
+      {/* The no-JavaScript path redirects back here with the address it wrote. */}
       {uploaded && <p className="break-all text-accent">{uploaded}</p>}
 
       <div className="flex flex-col gap-1">
